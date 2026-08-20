@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercícios JavaScript</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    section {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid #2481eb;
+    }
+    section:last-child {
+      border-bottom: none;
+    }
+    h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 700px;
+    }
+    th, td {
+      border: 1px solid #1410df;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #eee;
+    }
+    button {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+
+  <section>
+    <h2>1. Botão com mensagem</h2>
+    <button onclick="escreverMensagem()">Clique aqui</button>
+    <p id="mensagem"></p>
+  </section>
+
+  
+  <section>
+    <h2>2. Classificação de nota</h2>
+    <label for="nota">Informe a nota (0 a 10):</label>
+    <input type="number" id="nota" min="0" max="10" step="0.1">
+    <button onclick="classificarNota()">Verificar</button>
+    <p id="resultado"></p>
+  </section>
+
+  <section>
+    <h2>3. Tabela de animais</h2>
+    <table id="tabela-animais">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Espécie</th>
+          <th>Habitat</th>
+          <th>Alimento</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+
+    console.log("Sou uma mensagem gerada com Javascript");
+   
+    function imprimirMensagem(mensagem) {
+      console.log(mensagem);
+    }
+    imprimirMensagem("Sou uma mensagem gerada em Javascript com function");
+
+
+    function escreverMensagem() {
+      document.getElementById("mensagem").textContent = "Sou uma mensagem gerada com JavaScript";
+    }
+
+
+    function classificarNota() {
+      const nota = parseFloat(document.getElementById("nota").value);
+      const resultadoEl = document.getElementById("resultado");
+
+
+      if (isNaN(nota) || nota < 0 || nota > 10) {
+        resultadoEl.textContent = "Informe um valor válido entre 0 e 10.";
+        return;
+      }
+
+
+      let mensagem;
+
+
+      if (nota >= 0 && nota < 5) {
+        mensagem = "Insuficiente";
+      } else if (nota >= 5 && nota < 7) {
+        mensagem = "Bom";
+      } else if (nota >= 7 && nota < 8) {
+        mensagem = "Muito Bom";
+      } else if (nota >= 8 && nota <= 10) {
+        mensagem = "Ótimo";
+      }
+
+      resultadoEl.textContent = mensagem;
+    }
+
+    let numeros = [42, 7, 15, 3, 99, 21, 8];
+    console.log("Array original:", numeros);
+   
+    numeros.sort((a, b) => a - b);
+    console.log("Array ordenado:", numeros);
+   
+    numeros.push(150);
+    console.log("Após push (insere no final):", numeros);
+   
+    numeros.shift();
+    console.log("Após shift (remove do início):", numeros);
+   
+    numeros.pop();
+    console.log("Após pop (remove do fim):", numeros);
+   
+    numeros = numeros.slice(1, 3);
+    console.log("Após slice (mantendo apenas parte do array):", numeros);
+
+    let animal = {
+      nome: "Rex",
+      especie: "Cachorro",
+      habitat: "Doméstico",
+      alimento: "Ração"
+    };
+    console.log("Animal original:", animal);
+   
+    animal.nome = "Simba";
+    animal.especie = "Leão";
+    animal.habitat = "Savana";
+    animal.alimento = "Carne";
+   
+    console.log("Animal alterado:", animal);
+
+    let animais = [
+      { nome: "Rex", especie: "Cachorro", habitat: "Doméstico", alimento: "Ração" },
+      { nome: "Mimi", especie: "Gato", habitat: "Doméstico", alimento: "Ração" },
+      { nome: "Simba", especie: "Leão", habitat: "Savana", alimento: "Carne" },
+      { nome: "Nemo", especie: "Peixe-palhaço", habitat: "Recife de coral", alimento: "Plâncton" },
+      { nome: "Dumbo", especie: "Elefante", habitat: "Savana", alimento: "Vegetais" }
+    ];
+   
+    console.log("Lista original de animais:", animais);
+   
+    animais[1] = {
+      nome: "Félix",
+      especie: "Gato",
+      habitat: "Apartamento",
+      alimento: "Ração premium"
+    };
+    console.log("Após alterar o segundo animal:", animais);
+   
+    for (let i = 0; i < animais.length; i++) {
+      console.log(`--- Animal ${i + 1} ---`);
+      console.log("Nome: " + animais[i].nome);
+      console.log("Espécie: " + animais[i].especie);
+      console.log("Habitat: " + animais[i].habitat);
+      console.log("Alimento: " + animais[i].alimento);
+    }
+   
+    animais.push({
+      nome: "Perry",
+      especie: "Ornitorrinco",
+      habitat: "Rios",
+      alimento: "Insetos"
+    });
+    console.log("Lista final de animais:", animais);
+
+
+    function indicePorNome(animais, nome) {
+      const nomes = animais.map(animal => animal.nome);
+      return nomes.indexOf(nome);
+    }
+   
+    function indicePorHabitat(animais, habitat) {
+      const habitats = animais.map(animal => animal.habitat);
+      return habitats.indexOf(habitat);
+    }
+   
+    console.log("Índice do animal 'Simba':", indicePorNome(animais, "Simba"));
+    console.log("Índice do primeiro animal com habitat 'Savana':", indicePorHabitat(animais, "Savana"));
+    console.log("Índice de um nome inexistente:", indicePorNome(animais, "Tico"));
+   
+    function buscarPorNome(animais, nome) {
+      return animais.filter(animal => animal.nome === nome);
+    }
+   
+    function buscarDiferentesDoNome(animais, nome) {
+      return animais.filter(animal => animal.nome !== nome);
+    }
+   
+    console.log("Apenas o animal 'Simba':", buscarPorNome(animais, "Simba"));
+    console.log("Todos, exceto 'Simba':", buscarDiferentesDoNome(animais, "Simba"));
+
+    function popularTabela(listaAnimais) {
+      const tbody = document.querySelector("#tabela-animais tbody");
+      tbody.innerHTML = "";
+
+      listaAnimais.forEach(animal => {
+        const linha = document.createElement("tr");
+
+        linha.innerHTML = `
+          <td>${animal.nome}</td>
+          <td>${animal.especie}</td>
+          <td>${animal.habitat}</td>
+          <td>${animal.alimento}</td>
+        `;
+
+        tbody.appendChild(linha);
+      });
+    }
+
+    popularTabela(animais);
+  </script>
+
+</body>
+</html>
