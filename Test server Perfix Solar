@@ -1,1 +1,569 @@
+require("dotenv").config();
 
+const express = require("express");
+const mysql = require("mysql2/promise");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const path = require("path");
+
+function lerPorta(nome, valorPadrao) {
+  const valor = String(process.env[nome] || valorPadrao).trim();
+
+  if (!/^\d+$/.test(valor)) {
+    throw new Error(
+      `${nome} precisa ser um número. Valor recebido: ${JSON.stringify(valor)}`
+    );
+  }
+
+  const porta = Number(valor);
+
+  if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
+    throw new Error(`${nome} precisa estar entre 1 e 65535.`);
+  }
+
+  return porta;
+}
+
+const PORTA_SERVIDOR = lerPorta("PORT", 3000);
+const PORTA_BANCO = lerPorta("DB_PORT", 3306);
+
+if (!process.env.JWT_SECRET?.trim()) {
+  throw new Error("Defina JWT_SECRET no arquivo .env.");
+}
+
+const app = express();
+
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(path.join(__dirname, "public")));
+
+const db = mysql.createPool({
+  host: process.env.DB_HOST || "localhost",
+  port: PORTA_BANCO,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10
+});
+
+function autenticar(req, res, next) {
+  const cabecalho = req.headers.authorization || "";
+  const token = cabecalho.replace(/^Bearer\s+/i, "").trim();
+
+  if (!token) {
+    return res.status(401).json({ erro: "Token não informado." });
+  }
+
+  try {
+    req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ erro: "Token inválido ou expirado." });
+  }
+}
+
+function tratarErro(res, erro) {
+  console.error("Erro na requisição:", erro);
+  return res.status(500).json({ erro: "Erro interno do servidor." });
+}
+
+async function prepararBanco() {
+  const [resultadoBanco] = await db.query("SELECT DATABASE() AS banco");
+  const banco = resultadoBanco[0]?.banco;
+
+  if (!banco) {
+    throw new Error("Nenhum banco de dados está selecionado. Confira DB_NAME no .env.");
+  }
+
+  console.log(`Conectado ao banco: ${banco}`);
+
+  const [colunas] = await db.query(
+    `SELECT COLUMN_NAME
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'p1_ator'`
+  );
+
+  const nomesColunas = new Set(colunas.map((coluna) => coluna.COLUMN_NAME));
+
+  if (!nomesColunas.has("email")) {
+    await db.query(
+      "ALTER TABLE p1_ator ADD COLUMN email VARCHAR(254) NULL"
+    );
+    console.log("Coluna p1_ator.email criada.");
+  }
+
+  if (!nomesColunas.has("telefone")) {
+    await db.query(
+      "ALTER TABLE p1_ator ADD COLUMN telefone VARCHAR(20) NULL"
+    );
+    console.log("Coluna p1_ator.telefone criada.");
+  }
+}
+
+// Testa a conexão com o banco
+app.get("/api/teste-banco", async (_req, res) => {
+  try {
+    const [resultado] = await db.query("SELECT DATABASE() AS banco");
+
+    return res.json({
+      conectado: true,
+      banco: resultado[0]?.banco || null
+    });
+  } catch (erro) {
+    console.error("Erro de conexão com MySQL:", erro);
+    return res.status(500).json({
+      conectado: false,
+      erro: "Não foi possível conectar ao banco."
+    });
+  }
+});
+
+// Lista as categorias para o formulário de login
+app.get("/api/categorias", async (_req, res) => {
+  try {
+    const [categorias] = await db.query(
+      `SELECT id_categoria, nome_categoria
+       FROM p1_categoria_ator
+       ORDER BY nome_categoria`
+    );
+
+    return res.json(categorias);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Login
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { id_categoria, cpf_cnpj, senha } = req.body || {};
+
+    if (!id_categoria || !cpf_cnpj || !senha) {
+      return res.status(400).json({ erro: "Preencha todos os campos." });
+    }
+
+    const documento = String(cpf_cnpj).replace(/\D/g, "");
+    const categoriaId = Number(id_categoria);
+
+    if (!documento || !Number.isInteger(categoriaId) || categoriaId <= 0) {
+      return res.status(400).json({
+        erro: "Informe uma categoria e um CPF/CNPJ válidos."
+      });
+    }
+
+    const [atores] = await db.query(
+      `SELECT
+         a.id_ator,
+         a.nome_razao_social,
+         a.email,
+         a.telefone,
+         a.senha_hash,
+         a.status,
+         p.nome_perfil,
+         c.nome_categoria
+       FROM p1_ator AS a
+       JOIN p1_perfil_acesso AS p ON p.id_perfil = a.id_perfil
+       JOIN p1_categoria_ator AS c ON c.id_categoria = a.id_categoria
+       WHERE a.cpf_cnpj = ?
+         AND a.id_categoria = ?
+       LIMIT 1`,
+      [documento, categoriaId]
+    );
+
+    const ator = atores[0];
+
+    if (!ator || ator.status !== "Ativo" || !ator.senha_hash) {
+      return res.status(401).json({
+        erro: "CPF/CNPJ ou senha inválidos."
+      });
+    }
+
+    const senhaCorreta = await bcrypt.compare(
+      String(senha),
+      ator.senha_hash
+    );
+
+    if (!senhaCorreta) {
+      return res.status(401).json({
+        erro: "CPF/CNPJ ou senha inválidos."
+      });
+    }
+
+    const usuario = {
+      id: ator.id_ator,
+      nome: ator.nome_razao_social,
+      email: ator.email || "",
+      telefone: ator.telefone || "",
+      perfil: ator.nome_perfil,
+      categoria: ator.nome_categoria
+    };
+
+    const token = jwt.sign(usuario, process.env.JWT_SECRET, {
+      expiresIn: "8h"
+    });
+
+    await db.query(
+      `INSERT INTO p1_log_acesso
+         (id_ator, cpf_cnpj_informado, resultado)
+       VALUES (?, ?, 'Sucesso')`,
+      [ator.id_ator, documento]
+    );
+
+    return res.json({ token, usuario });
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Atualiza nome, e-mail e telefone do usuário autenticado
+app.put("/api/perfil", autenticar, async (req, res) => {
+  try {
+    const idUsuario = Number(req.usuario.id);
+    const nome = String(req.body?.nome || "").trim();
+    const emailRecebido = String(req.body?.email || "").trim();
+    const telefoneRecebido = String(req.body?.telefone || "").trim();
+
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+      return res.status(401).json({ erro: "Usuário da sessão inválido." });
+    }
+
+    if (!nome) {
+      return res.status(400).json({ erro: "O nome é obrigatório." });
+    }
+
+    if (nome.length > 120) {
+      return res.status(400).json({
+        erro: "O nome deve ter até 120 caracteres."
+      });
+    }
+
+    if (emailRecebido.length > 254) {
+      return res.status(400).json({
+        erro: "O e-mail deve ter até 254 caracteres."
+      });
+    }
+
+    if (
+      emailRecebido &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRecebido)
+    ) {
+      return res.status(400).json({ erro: "Informe um e-mail válido." });
+    }
+
+    if (telefoneRecebido.length > 20) {
+      return res.status(400).json({
+        erro: "O telefone deve ter até 20 caracteres."
+      });
+    }
+
+    const email = emailRecebido || null;
+    const telefone = telefoneRecebido || null;
+
+    const [resultado] = await db.query(
+      `UPDATE p1_ator
+       SET nome_razao_social = ?,
+           email = ?,
+           telefone = ?
+       WHERE id_ator = ?
+         AND status = 'Ativo'`,
+      [nome, email, telefone, idUsuario]
+    );
+
+    if (resultado.affectedRows === 0) {
+      const [atores] = await db.query(
+        `SELECT id_ator
+         FROM p1_ator
+         WHERE id_ator = ?
+           AND status = 'Ativo'
+         LIMIT 1`,
+        [idUsuario]
+      );
+
+      if (!atores.length) {
+        return res.status(404).json({
+          erro: "Usuário não encontrado ou inativo."
+        });
+      }
+    }
+
+    const usuario = {
+      id: idUsuario,
+      nome,
+      email,
+      telefone,
+      perfil: req.usuario.perfil,
+      categoria: req.usuario.categoria
+    };
+
+    const novoToken = jwt.sign(usuario, process.env.JWT_SECRET, {
+      expiresIn: "8h"
+    });
+
+    return res.json({
+      mensagem: "Dados atualizados com sucesso.",
+      usuario,
+      token: novoToken
+    });
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Dados do dashboard
+app.get("/api/dashboard", autenticar, async (_req, res) => {
+  try {
+    const [
+      [pedidos],
+      [instalacoes],
+      [skus],
+      [alertas],
+      [chamados],
+      [pecasAbaixoMinimo]
+    ] = await Promise.all([
+      db.query(
+        `SELECT COUNT(*) AS total
+         FROM p2_pedido
+         WHERE status <> 'Concluído'`
+      ),
+      db.query(
+        `SELECT COUNT(*) AS total
+         FROM p3_instalacao
+         WHERE status = 'Agendada'`
+      ),
+      db.query(
+        `SELECT COUNT(*) AS total
+         FROM p2_peca_chave`
+      ),
+      db.query(
+        `SELECT COUNT(*) AS total
+         FROM p2_peca_chave
+         WHERE quantidade_estoque <= estoque_minimo`
+      ),
+      db.query(
+        `SELECT id_chamado, descricao, data_abertura, status
+         FROM p3_chamado_manutencao
+         ORDER BY data_abertura DESC
+         LIMIT 5`
+      ),
+      db.query(
+        `SELECT sku, nome_peca, quantidade_estoque, estoque_minimo
+         FROM p2_peca_chave
+         WHERE quantidade_estoque <= estoque_minimo
+         ORDER BY quantidade_estoque ASC
+         LIMIT 5`
+      )
+    ]);
+
+    return res.json({
+      pedidosAbertos: pedidos[0].total,
+      instalacoesAgendadas: instalacoes[0].total,
+      skus: skus[0].total,
+      alertas: alertas[0].total,
+      chamados,
+      pecasAbaixoMinimo
+    });
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Busca peças por SKU ou nome
+app.get("/api/pecas", autenticar, async (req, res) => {
+  try {
+    const busca = `%${String(req.query.busca || "").trim()}%`;
+
+    const [pecas] = await db.query(
+      `SELECT sku, nome_peca, quantidade_estoque, estoque_minimo
+       FROM p2_peca_chave
+       WHERE sku LIKE ? OR nome_peca LIKE ?
+       ORDER BY nome_peca`,
+      [busca, busca]
+    );
+
+    return res.json(pecas);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Cadastra uma peça ou atualiza uma peça com o mesmo SKU
+app.post("/api/pecas", autenticar, async (req, res) => {
+  try {
+    const {
+      sku,
+      nome_peca,
+      quantidade_estoque,
+      estoque_minimo,
+      id_funcionario_cadastro
+    } = req.body || {};
+
+    if (!sku || !nome_peca || !id_funcionario_cadastro) {
+      return res.status(400).json({
+        erro: "SKU, nome da peça e funcionário são obrigatórios."
+      });
+    }
+
+    const estoque = Number(quantidade_estoque);
+    const minimo = Number(estoque_minimo);
+    const funcionarioId = Number(id_funcionario_cadastro);
+    const skuLimpo = String(sku).trim();
+    const nomeLimpo = String(nome_peca).trim();
+
+    if (!skuLimpo || !nomeLimpo) {
+      return res.status(400).json({
+        erro: "SKU e nome da peça não podem ficar vazios."
+      });
+    }
+
+    if (
+      !Number.isInteger(estoque) ||
+      estoque < 0 ||
+      !Number.isInteger(minimo) ||
+      minimo < 0 ||
+      !Number.isInteger(funcionarioId) ||
+      funcionarioId <= 0
+    ) {
+      return res.status(400).json({
+        erro: "Informe valores válidos para estoque, mínimo e funcionário."
+      });
+    }
+
+    await db.query(
+      `INSERT INTO p2_peca_chave
+         (sku, nome_peca, quantidade_estoque, estoque_minimo,
+          id_funcionario_cadastro)
+       VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         nome_peca = VALUES(nome_peca),
+         quantidade_estoque = VALUES(quantidade_estoque),
+         estoque_minimo = VALUES(estoque_minimo),
+         id_funcionario_cadastro = VALUES(id_funcionario_cadastro)`,
+      [skuLimpo, nomeLimpo, estoque, minimo, funcionarioId]
+    );
+
+    return res.status(201).json({
+      mensagem: "Peça salva com sucesso."
+    });
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Lista instalações
+app.get("/api/instalacoes", autenticar, async (_req, res) => {
+  try {
+    const [instalacoes] = await db.query(
+      `SELECT
+         i.id_instalacao,
+         i.data_instalacao,
+         i.endereco_instalacao,
+         i.status,
+         op.id_ordem,
+         pe.id_pedido,
+         m.nome AS montador,
+         g.nome AS gestor
+       FROM p3_instalacao AS i
+       JOIN p3_ordem_producao AS op ON op.id_ordem = i.id_ordem
+       JOIN p3_pedido AS pe ON pe.id_pedido = op.id_pedido
+       JOIN p3_montador AS m ON m.id_montador = i.id_montador
+       JOIN p3_gestor AS g ON g.id_gestor = i.id_gestor
+       ORDER BY i.data_instalacao`
+    );
+
+    return res.json(instalacoes);
+  } catch (erro) {
+    return tratarErro(res, erro);
+  }
+});
+
+// Conclui a instalação e grava o registro de rastreabilidade
+app.patch(
+  "/api/instalacoes/:id/concluir",
+  autenticar,
+  async (req, res) => {
+    let conexao;
+
+    try {
+      const idInstalacao = Number(req.params.id);
+
+      if (!Number.isInteger(idInstalacao) || idInstalacao <= 0) {
+        return res.status(400).json({
+          erro: "Identificador de instalação inválido."
+        });
+      }
+
+      conexao = await db.getConnection();
+      await conexao.beginTransaction();
+
+      const [resultado] = await conexao.query(
+        `UPDATE p3_instalacao
+         SET status = 'Concluída'
+         WHERE id_instalacao = ?
+           AND status = 'Agendada'`,
+        [idInstalacao]
+      );
+
+      if (resultado.affectedRows === 0) {
+        await conexao.rollback();
+
+        return res.status(404).json({
+          erro: "Instalação não encontrada ou já concluída."
+        });
+      }
+
+      await conexao.query(
+        `INSERT INTO p3_registro_rastreabilidade
+           (status_registrado, id_instalacao)
+         VALUES ('Concluída', ?)`,
+        [idInstalacao]
+      );
+
+      await conexao.commit();
+
+      return res.json({ mensagem: "Instalação concluída." });
+    } catch (erro) {
+      if (conexao) {
+        try {
+          await conexao.rollback();
+        } catch (erroRollback) {
+          console.error("Erro ao desfazer transação:", erroRollback);
+        }
+      }
+
+      return tratarErro(res, erro);
+    } finally {
+      if (conexao) {
+        conexao.release();
+      }
+    }
+  }
+);
+
+// Erros de JSON inválido e outros erros do Express
+app.use((erro, _req, res, _next) => {
+  console.error("Erro do Express:", erro);
+
+  if (erro instanceof SyntaxError && erro.status === 400 && "body" in erro) {
+    return res.status(400).json({ erro: "O corpo JSON enviado é inválido." });
+  }
+
+  return res.status(500).json({ erro: "Erro inesperado." });
+});
+
+async function iniciarServidor() {
+  try {
+    await prepararBanco();
+
+    app.listen(PORTA_SERVIDOR, () => {
+      console.log(`Sistema disponível em http://localhost:${PORTA_SERVIDOR}`);
+    });
+  } catch (erro) {
+    console.error("Não foi possível iniciar o servidor.");
+    console.error(erro);
+    await db.end().catch(() => {});
+    process.exitCode = 1;
+  }
+}
+
+iniciarServidor();
