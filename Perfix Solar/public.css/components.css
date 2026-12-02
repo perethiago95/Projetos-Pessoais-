@@ -1,0 +1,508 @@
+/* Cartões e indicadores */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 19px;
+}
+
+.stat-card,
+.panel,
+.inventory-card {
+  border: 1px solid #e7e3d9;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.stat-card {
+  position: relative;
+  min-height: 113px;
+  overflow: hidden;
+  padding: 19px;
+}
+
+.stat-card::after {
+  position: absolute;
+  top: -20px;
+  right: -19px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  content: "";
+}
+
+.stat-card > span:first-child {
+  display: block;
+  color: #6f7e75;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 17px;
+  color: var(--foreground);
+  font-family: "Manrope", sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.stat-icon {
+  position: absolute;
+  top: 23px;
+  right: 21px;
+  z-index: 1;
+  color: #368063;
+  font-size: 18px;
+}
+
+/* Painéis e cabeçalhos */
+
+.panel {
+  overflow: hidden;
+}
+
+.panel-header {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 17px 21px;
+  border-bottom: 1px solid #efede7;
+}
+
+.panel-header h2,
+.panel h2 {
+  margin: 0;
+  color: #254137;
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.panel-subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Gráfico */
+
+.chart {
+  min-height: 235px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 20px 20px 16px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 48px,
+    #eeeae1 49px 50px
+  );
+}
+
+.chart-group {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.chart-bar {
+  width: clamp(8px, 1.2vw, 13px);
+  min-height: 7px;
+  border-radius: 4px 4px 0 0;
+  background: #b9c8be;
+}
+
+.chart-bar.orders {
+  background: #378368;
+}
+
+.chart-months {
+  display: flex;
+  justify-content: space-around;
+  padding: 0 18px 15px;
+  color: #849087;
+  font-size: 9px;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 13px;
+  color: #718078;
+  font-size: 10px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9c8be;
+}
+
+.legend-dot.orders {
+  background: #378368;
+}
+
+/* Listas de chamados e alertas */
+
+.recent-list,
+.alert-list {
+  margin: 0;
+  padding: 8px 20px;
+  list-style: none;
+}
+
+.recent-item,
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0eee8;
+}
+
+.recent-item:last-child,
+.alert-item:last-child {
+  border-bottom: 0;
+}
+
+.round-icon {
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #8f762f;
+  background: #f3f0e6;
+}
+
+.recent-main,
+.alert-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.recent-main strong,
+.alert-main strong {
+  display: block;
+  color: #29443a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.recent-main small,
+.alert-main small {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #869087;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--success);
+  background: var(--success-soft);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill.warning {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.status-pill.danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.alert-panel {
+  margin-top: 16px;
+}
+
+/* Inventário e tabelas */
+
+.inventory-card {
+  overflow: hidden;
+}
+
+.inventory-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 19px 21px;
+  border-bottom: 1px solid #efede7;
+}
+
+.inventory-toolbar h2 {
+  margin: 0;
+  color: #254137;
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.inventory-toolbar p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.search-box {
+  position: relative;
+  width: min(100%, 410px);
+}
+
+.search-box > span {
+  position: absolute;
+  top: 11px;
+  left: 13px;
+  z-index: 1;
+  color: #82918a;
+  font-size: 18px;
+}
+
+.search-box input {
+  padding-left: 37px;
+}
+
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  height: 41px;
+  padding: 0 16px;
+  color: #849087;
+  border-bottom: 1px solid #ece9e1;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table td {
+  height: 58px;
+  padding: 10px 16px;
+  color: #42584d;
+  border-bottom: 1px solid #f0eee8;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: #fcfbf6;
+}
+
+.data-table .sku {
+  color: #728278;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.data-table .piece-name {
+  color: #29443a;
+  font-weight: 700;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.empty-state {
+  padding: 36px 20px !important;
+  color: #79867e !important;
+  text-align: center;
+}
+
+/* Abas de instalações */
+
+.segmented {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #eeece4;
+}
+
+.segmented button {
+  min-height: 32px;
+  padding: 0 12px;
+  color: #6c7b72;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.segmented button.active {
+  color: #285f49;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(40 55 42 / 7%);
+}
+
+.install-address strong {
+  display: block;
+  color: #29443a;
+  font-size: 11px;
+}
+
+.install-address small {
+  display: block;
+  margin-top: 4px;
+  color: #869087;
+  font-size: 10px;
+}
+
+/* Detalhes da instalação */
+
+.detail-panel {
+  margin-top: 16px;
+  padding: 20px;
+}
+
+.detail-panel > .panel-header {
+  margin-bottom: 16px;
+  padding: 0 0 15px;
+}
+
+.detail-panel h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-cell {
+  min-width: 0;
+  padding: 13px;
+  border-radius: 9px;
+  background: #f7f6f0;
+}
+
+.detail-cell span {
+  display: block;
+  margin-bottom: 6px;
+  color: #89948b;
+  font-size: 10px;
+}
+
+.detail-cell strong {
+  overflow-wrap: anywhere;
+  color: #344e43;
+  font-size: 12px;
+}
+
+/* Modal de cadastro de peça */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(22 43 36 / 48%);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: min(100%, 590px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 18%);
+}
+
+.modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.modal-heading h2 {
+  margin: 0;
+  color: #29443a;
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: #63776c;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 22px;
+}
+
+.modal-close:hover {
+  background: #f1efe8;
+}
+
+.modal-form-grid {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 14px 12px;
+}
+
+.modal-form-grid .field:nth-child(n + 3) {
+  max-width: 170px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 19px;
+}

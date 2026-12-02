@@ -1,0 +1,348 @@
+:root {
+  color-scheme: light;
+
+  --background: #f4f2e9;
+  --surface: #ffffff;
+  --surface-soft: #f8f8f3;
+  --foreground: #20372f;
+  --muted: #7d8b82;
+  --border: #e2e1d6;
+  --sidebar: #1d3c34;
+  --shadow: 0 5px 18px rgb(35 65 55 / 7%);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --background: #111a16;
+  --surface: #192720;
+  --surface-soft: #1d2c25;
+  --foreground: #edf4ef;
+  --muted: #a8b7ad;
+  --border: #30453a;
+  --sidebar: #101915;
+  --shadow: 0 8px 24px rgb(0 0 0 / 28%);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Fundos principais de todas as telas */
+
+html.dark body,
+html.dark #app,
+html.dark .layout,
+html.dark .main,
+html.dark .page-content,
+html.dark .login-page,
+html.dark .login-form-panel {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Navegação e cabeçalho */
+
+html.dark .sidebar {
+  background-color: var(--sidebar);
+  color: #e8eee8;
+}
+
+html.dark .topbar {
+  border-color: var(--border);
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+html.dark .topbar-title,
+html.dark .user-menu {
+  color: var(--foreground);
+}
+
+/* Painéis, cartões, tabelas e modais */
+
+html.dark .stat-card,
+html.dark .panel,
+html.dark .inventory-card,
+html.dark .modal,
+html.dark .profile-modal,
+html.dark .profile-card,
+html.dark .login-card,
+html.dark .data-table-wrap {
+  border-color: var(--border);
+  background-color: var(--surface);
+  color: var(--foreground);
+}
+
+html.dark .panel-header,
+html.dark .inventory-toolbar,
+html.dark .profile-modal-header,
+html.dark .profile-card-header,
+html.dark .profile-modal-actions,
+html.dark .profile-page-actions,
+html.dark .data-table th,
+html.dark .data-table td,
+html.dark .recent-item,
+html.dark .alert-item {
+  border-color: var(--border);
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark .page-heading h1,
+html.dark .panel-header h2,
+html.dark .inventory-toolbar h2,
+html.dark .stat-card strong,
+html.dark .modal-heading h2,
+html.dark .profile-modal-header h2,
+html.dark .profile-card-header h2 {
+  color: var(--foreground);
+}
+
+html.dark .description,
+html.dark .muted,
+html.dark .panel-subtitle,
+html.dark .inventory-toolbar p,
+html.dark .recent-main small,
+html.dark .alert-main small,
+html.dark .profile-note,
+html.dark .profile-modal-header p,
+html.dark .profile-card-header p,
+html.dark .detail-cell span,
+html.dark .login-card > p,
+html.dark .login-footer {
+  color: var(--muted);
+}
+
+/* Formulários */
+
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark .field input,
+html.dark .field select,
+html.dark .search-box input,
+html.dark .profile-field input,
+html.dark .profile-field select {
+  border-color: var(--border);
+  background-color: #1b2a23;
+  color: var(--foreground);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder,
+html.dark .profile-field input::placeholder {
+  color: #89978d;
+}
+
+html.dark .field label,
+html.dark .profile-field {
+  color: #c1cec4;
+}
+
+/* Tabelas e detalhes */
+
+html.dark .data-table th {
+  background-color: var(--surface-soft);
+  color: #c6d3ca;
+}
+
+html.dark .data-table td,
+html.dark .data-table .piece-name,
+html.dark .install-address strong,
+html.dark .recent-main strong,
+html.dark .alert-main strong,
+html.dark .detail-cell strong {
+  color: #dce8df;
+}
+
+html.dark .data-table tbody tr:hover,
+html.dark .detail-cell,
+html.dark .profile-readonly {
+  background-color: #202f27;
+}
+
+html.dark .profile-readonly strong {
+  color: var(--foreground);
+}
+
+html.dark .profile-readonly span {
+  color: var(--muted);
+}
+
+/* Botões e controles */
+
+html.dark .theme-toggle,
+html.dark .secondary-button {
+  border-color: #3a5043;
+  background-color: #293a30;
+  color: #dde8e1;
+}
+
+html.dark .theme-toggle:hover,
+html.dark .secondary-button:hover {
+  background-color: #34483b;
+}
+
+html.dark .segmented {
+  background-color: #202f27;
+}
+
+html.dark .segmented button {
+  color: #b3c1b6;
+}
+
+html.dark .segmented button.active {
+  background-color: #34483b;
+  color: #edf4ef;
+}
+
+html.dark .modal-close,
+html.dark .profile-modal-close {
+  color: #c1cec4;
+}
+
+html.dark .modal-close:hover,
+html.dark .profile-modal-close:hover {
+  background-color: #293a30;
+  color: var(--foreground);
+}
+
+/* Login: o painel de marca conserva o verde, mas escurece com o tema */
+
+html.dark .login-brand-panel {
+  background:
+    radial-gradient(
+      circle at 73% 52%,
+      rgb(230 185 78 / 10%) 0 22%,
+      transparent 22.3%
+    ),
+    radial-gradient(
+      circle at 73% 52%,
+      transparent 0 39%,
+      rgb(255 255 255 / 5%) 39.2% 39.5%,
+      transparent 39.7%
+    ),
+    #132b23;
+}
+
+html.dark .login-brand-panel::after {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 24%,
+      rgb(232 199 102 / 25%) 24.5% 25%,
+      transparent 25.5% 49%,
+      rgb(232 199 102 / 25%) 49.5% 50%,
+      transparent 50.5% 74%,
+      rgb(232 199 102 / 25%) 74.5% 75%,
+      transparent 75.5%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 30%,
+      rgb(232 199 102 / 22%) 30.5% 31%,
+      transparent 31.5% 62%,
+      rgb(232 199 102 / 22%) 62.5% 63%,
+      transparent 63.5%
+    ),
+    linear-gradient(135deg, #2d5948, #1d3d32);
+}
+
+html.dark .login-card > .brand,
+html.dark .login-card h2 {
+  color: var(--foreground);
+}
+
+html.dark .login-card > p:not(.eyebrow):not(.login-error),
+html.dark .login-footer {
+  color: var(--muted);
+}
+
+/* Tema dentro da janela de perfil */
+
+.profile-theme-option {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.profile-theme-copy {
+  min-width: 0;
+}
+
+.profile-theme-copy strong,
+.profile-theme-copy span {
+  display: block;
+}
+
+.profile-theme-copy strong {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.profile-theme-copy span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.profile-theme-button {
+  flex: 0 0 auto;
+}
+
+html.dark .profile-theme-option {
+  border-color: var(--border);
+  background-color: var(--surface-soft);
+}
+
+html.dark .profile-theme-copy strong {
+  color: var(--foreground);
+}
+
+html.dark .profile-theme-copy span {
+  color: var(--muted);
+}
+
+/* Gráfico */
+
+html.dark .chart {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 48px,
+    #304238 49px 50px
+  );
+}
+
+html.dark .chart-months,
+html.dark .chart-legend {
+  color: var(--muted);
+}
+
+/* Ajustes para telas estreitas */
+
+@media (max-width: 560px) {
+  .profile-theme-option {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-theme-button {
+    width: 100%;
+  }
+}

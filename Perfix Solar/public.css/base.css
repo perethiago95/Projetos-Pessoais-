@@ -1,0 +1,243 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+:root {
+  color-scheme: light;
+
+  --background: #f6f4ec;
+  --surface: #ffffff;
+  --surface-soft: #fcfbf7;
+  --foreground: #213d34;
+  --muted: #748078;
+  --border: #e7e2d6;
+
+  --primary: #286b50;
+  --primary-hover: #205a43;
+  --primary-foreground: #ffffff;
+
+  --gold: #e6b94e;
+  --gold-soft: #f5f1e4;
+
+  --sidebar: #1d3a32;
+  --sidebar-accent: #2b4b41;
+  --sidebar-text: #e8eee7;
+  --sidebar-muted: #8ca49a;
+
+  --danger: #ac4c3c;
+  --danger-soft: #fae9e5;
+  --warning: #987120;
+  --warning-soft: #fbf2db;
+  --success: #427153;
+  --success-soft: #eef3ee;
+
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 13px;
+  --shadow: 0 3px 14px rgb(45 57 43 / 4%);
+
+  font-family: "DM Sans", Arial, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--background);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "DM Sans", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(230 185 78 / 45%);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-family: "Manrope", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.65px;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--sidebar);
+  background: var(--gold);
+  font-size: 21px;
+}
+
+.brand-solar {
+  color: var(--gold);
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.field label {
+  color: #64746a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 13px;
+  color: var(--foreground);
+  border: 1px solid #dedccf;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.field input::placeholder,
+.search-box input::placeholder {
+  color: #a1a79e;
+}
+
+.field input:focus,
+.field select:focus,
+.search-box input:focus {
+  border-color: #6b9d7d;
+  box-shadow: 0 0 0 3px rgb(71 132 94 / 11%);
+  outline: none;
+}
+
+.primary-button,
+.secondary-button,
+.icon-button,
+.theme-toggle {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+
+.primary-button {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.primary-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
+.primary-button.full-width {
+  width: 100%;
+  min-height: 46px;
+}
+
+.secondary-button {
+  color: #395348;
+  border-color: #e1ded4;
+  background: #f0eee7;
+}
+
+.secondary-button:hover {
+  background: #e9e6dc;
+}
+
+.icon-button {
+  width: 36px;
+  min-height: 34px;
+  padding: 0;
+  color: #63776c;
+  background: transparent;
+  font-size: 17px;
+}
+
+.icon-button:hover {
+  background: #edf3ee;
+}
+
+.theme-toggle {
+  color: #53695d;
+  border-color: #deded3;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.theme-toggle:hover {
+  background: #efeee7;
+}
